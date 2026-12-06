@@ -180,29 +180,33 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
 
   var box=document.getElementById('status'),t=document.getElementById('stext');
   function setState(cls,text){box.className='status '+cls;t.textContent=text}
+  function getJSON(u){return fetch(u).then(function(r){return r.json()}).catch(function(){return null})}
+  function strip(o){if(!o)return o;var c={};for(var k in o){if(k!=='icon')c[k]=o[k]}return c}
+  // два независимых сервиса: если один не достучался до Aternos, ответит другой
+  function fromSrv(a){if(!a)return null;var m=a.motd&&a.motd.clean?[].concat(a.motd.clean).join(' '):'';return{online:!!a.online,text:m+' '+(a.version||''),players:a.players?a.players.online||0:0,max:a.players?a.players.max||0:0,proto:a.protocol&&typeof a.protocol.version==='number'?a.protocol.version:0}}
+  function fromIo(a){if(!a)return null;return{online:!!a.online,text:(a.motd&&a.motd.clean?a.motd.clean:'')+' '+(a.version&&a.version.name_clean?a.version.name_clean:''),players:a.players?a.players.online||0:0,max:a.players?a.players.max||0:0,proto:0}}
+  function classify(r){
+    if(!r||!r.online)return 'off';
+    // у Aternos в выключенном состоянии версия выглядит как «● Offline», «● Starting» и т.п.
+    if(/●|offline|stopp/i.test(r.text)||r.proto<0){return /start|load|prepar|saving|queue|waiting/i.test(r.text)?'starting':'off'}
+    return r.max>0?'on':'off';
+  }
   function check(){
-    fetch('https://api.mcsrvstat.us/3/'+ADDR).then(function(r){return r.json()}).then(function(d){
-      // Aternos отвечает на пинг даже когда сервер выключен, поэтому смотрим на версию, описание и лимит игроков
-      var motd=(d&&d.motd&&d.motd.clean?[].concat(d.motd.clean).join(' '):'');
-      var ver=(d&&d.version)||'';
-      var max=d&&d.players?d.players.max:0;
-      var proto=d&&d.protocol&&typeof d.protocol.version==='number'?d.protocol.version:0;
-      // у Aternos в выключенном состоянии версия выглядит как «● Offline», «● Starting» и т.п.
-      var placeholder=/●|offline|stopp/i.test(motd+' '+ver)||proto<0;
-      var starting=placeholder&&/start|load|prepar|saving|queue|waiting/i.test(motd+' '+ver);
-      var off=!d||!d.online||placeholder||max===0;
+    Promise.all([
+      getJSON('https://api.mcsrvstat.us/3/'+ADDR),
+      getJSON('https://api.mcstatus.io/v2/status/java/'+ADDR)
+    ]).then(function(x){
+      var rs=[fromSrv(x[0]),fromIo(x[1])],st=rs.map(classify),i=st.indexOf('on');
+      if(i>=0){setState('on','Онлайн · игроков: '+rs[i].players+(rs[i].max?' из '+rs[i].max:''))}
+      else if(st.indexOf('starting')>=0){setState('','Сервер запускается…')}
+      else if(!rs[0]&&!rs[1]){setState('','Статус недоступен')}
+      else{setState('off','Офлайн')}
       if(location.hash==='#debug'){
         var p=document.getElementById('dbg');
         if(!p){p=document.createElement('pre');p.id='dbg';p.style.cssText='background:#fff;color:#000;padding:1rem;margin-top:1rem;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;max-width:34rem';box.parentNode.appendChild(p)}
-        p.textContent=JSON.stringify({online:d&&d.online,version:ver,motd:motd,players:d&&d.players,protocol:d&&d.protocol,cachehit:d&&d.debug&&d.debug.cachehit},null,1);
+        p.textContent=JSON.stringify({srvstat:strip(x[0]),mcstatus:strip(x[1]),result:st},null,1);
       }
-      if(starting&&d.online){setState('', 'Сервер запускается…');}
-      else if(off){setState('off','Офлайн');}
-      else{
-        var n=d.players&&typeof d.players.online==='number'?d.players.online:0;
-        setState('on','Онлайн · игроков: '+n+(max?' из '+max:''));
-      }
-    }).catch(function(){setState('','Статус недоступен');});
+    });
   }
   check();
   setInterval(check,30000);
