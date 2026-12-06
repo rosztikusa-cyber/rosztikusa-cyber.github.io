@@ -186,8 +186,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
       var motd=(d&&d.motd&&d.motd.clean?[].concat(d.motd.clean).join(' '):'');
       var ver=(d&&d.version)||'';
       var max=d&&d.players?d.players.max:0;
-      var starting=/start|load|prepar|saving|queue|waiting/i.test(motd+' '+ver);
-      var off=!d||!d.online||/offline/i.test(motd+' '+ver)||max===0;
+      var proto=d&&d.protocol&&typeof d.protocol.version==='number'?d.protocol.version:0;
+      // у Aternos в выключенном состоянии версия выглядит как «● Offline», «● Starting» и т.п.
+      var placeholder=/●|offline|stopp/i.test(motd+' '+ver)||proto<0;
+      var starting=placeholder&&/start|load|prepar|saving|queue|waiting/i.test(motd+' '+ver);
+      var off=!d||!d.online||placeholder||max===0;
+      if(location.hash==='#debug'){
+        var p=document.getElementById('dbg');
+        if(!p){p=document.createElement('pre');p.id='dbg';p.style.cssText='background:#fff;color:#000;padding:1rem;margin-top:1rem;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;max-width:34rem';box.parentNode.appendChild(p)}
+        p.textContent=JSON.stringify({online:d&&d.online,version:ver,motd:motd,players:d&&d.players,protocol:d&&d.protocol,cachehit:d&&d.debug&&d.debug.cachehit},null,1);
+      }
       if(starting&&d.online){setState('', 'Сервер запускается…');}
       else if(off){setState('off','Офлайн');}
       else{
