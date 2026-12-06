@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сервер Rostik3355 — Minecraft</title>
+<meta name="description" content="Заходи на наш Minecraft-сервер: Rostik3355.aternos.me:58640">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛏️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#7EC0F5; --sky2:#BFE3FF; --grass:#5DA130; --grass-d:#3F7A1E;
+  --dirt:#7A5230; --dirt-d:#5A3C22; --stone:#8B8B8B; --ink:#1E1A14; --paper:#F4EEDF;
+  --gold:#F5C542; --muted:#5B5242;
+  --px:'Press Start 2P','Courier New',monospace;
+  --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%237A5230'/%3E%3Crect width='16' height='5' fill='%235DA130'/%3E%3Crect x='2' y='5' width='2' height='2' fill='%235DA130'/%3E%3Crect x='9' y='5' width='3' height='1' fill='%235DA130'/%3E%3Crect x='13' y='5' width='2' height='3' fill='%235DA130'/%3E%3Crect x='4' y='1' width='2' height='1' fill='%233F7A1E'/%3E%3Crect x='11' y='2' width='2' height='1' fill='%233F7A1E'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%233F7A1E'/%3E%3Crect x='3' y='10' width='2' height='2' fill='%235A3C22'/%3E%3Crect x='10' y='9' width='2' height='2' fill='%235A3C22'/%3E%3Crect x='7' y='13' width='3' height='1' fill='%235A3C22'/%3E%3Crect x='13' y='12' width='1' height='2' fill='%235A3C22'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%238B6A45'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 var(--body);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1.5rem}
+
+.hero{background:linear-gradient(var(--sky),var(--sky2));position:relative;overflow:hidden;padding:clamp(2.5rem,7vw,5rem) 0 clamp(4rem,9vw,6.5rem)}
+.cloud{position:absolute;height:28px;background:#fff;opacity:.9;box-shadow:28px -14px 0 #fff,56px 0 0 #fff,84px -14px 0 #fff}
+.cloud.a{width:90px;top:12%;left:6%}
+.cloud.b{width:60px;top:30%;right:20%;transform:scale(.8)}
+.hero .wrap{position:relative}
+.status{display:inline-flex;align-items:center;gap:.6rem;background:var(--ink);color:#fff;font:400 .6rem/1 var(--px);padding:.75rem .9rem}
+.dot{width:.7rem;height:.7rem;background:#999}
+.status.on .dot{background:#4ADE50}
+.status.off .dot{background:#E5484D}
+h1{font:400 clamp(1.5rem,5.4vw,3.4rem)/1.25 var(--px);margin:1.5rem 0 1rem;color:var(--ink);text-shadow:4px 4px 0 rgba(255,255,255,.7);max-width:20ch}
+.sub{font-size:1.2rem;max-width:30rem;color:#16324A;font-weight:500}
+
+.sign{margin-top:2.25rem;background:var(--dirt);border:6px solid var(--dirt-d);box-shadow:inset 0 0 0 4px #8E6540,8px 8px 0 rgba(0,0,0,.25);padding:1.25rem;max-width:34rem}
+.sign small{display:block;font:400 .6rem/1.4 var(--px);color:#F1DDBF;margin-bottom:.9rem}
+.ip{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.ip code{flex:1 1 14rem;background:#1b140d;color:var(--gold);font:400 clamp(.7rem,2.6vw,.95rem)/1.5 var(--px);padding:1rem;word-break:break-all;user-select:all}
+.copy{font:400 .7rem/1 var(--px);background:var(--grass);color:#fff;border:0;padding:1rem 1.2rem;cursor:pointer;box-shadow:inset -4px -4px 0 var(--grass-d),inset 4px 4px 0 #8AD35A;min-height:3rem}
+.copy:hover{background:#6BB53A}
+.copy:active{transform:translate(2px,2px)}
+.copy.done{background:var(--gold);color:var(--ink);box-shadow:inset -4px -4px 0 #C99A1B,inset 4px 4px 0 #FFE38A}
+
+.ground{height:64px;background:var(--tile) 0 0/64px 64px repeat-x;image-rendering:pixelated;margin-top:-1px}
+
+section{padding:clamp(2.5rem,6vw,4rem) 0}
+h2{font:400 clamp(1rem,3vw,1.5rem)/1.3 var(--px);margin-bottom:1.75rem}
+
+.steps{list-style:none;padding:0;display:grid;gap:1rem;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:3rem 1fr;gap:1rem;align-items:start;background:#fff;border:4px solid var(--ink);padding:1rem 1.2rem}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:3rem;height:3rem;background:var(--grass);color:#fff;font:400 1rem var(--px);box-shadow:inset -4px -4px 0 var(--grass-d)}
+.steps b{display:block;margin-bottom:.15rem}
+.steps span{color:var(--muted)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem}
+.fact{background:var(--stone);border:4px solid var(--ink);padding:1.2rem;color:#fff;box-shadow:inset 4px 4px 0 rgba(255,255,255,.25),inset -4px -4px 0 rgba(0,0,0,.25)}
+.fact small{display:block;font:400 .6rem/1.4 var(--px);margin-bottom:.6rem;color:#E9E9E9}
+.fact strong{font:400 .95rem/1.4 var(--px);word-break:break-all}
+.note{margin-top:1.5rem;color:var(--muted);max-width:40rem}
+
+.gear{display:grid;grid-template-columns:1fr 1.1fr;gap:2rem;align-items:center;background:#fff;border:4px solid var(--ink);padding:1.5rem;box-shadow:8px 8px 0 rgba(0,0,0,.18)}
+.gear figure{border:4px solid var(--ink);background:var(--ink);line-height:0}
+.gear img{width:100%;height:auto;display:block}
+.gear figcaption{line-height:1.4;font:400 .6rem/1.5 var(--px);color:#E9E9E9;padding:.7rem .8rem}
+.gear .tag{display:inline-block;background:var(--gold);color:var(--ink);font:400 .6rem/1 var(--px);padding:.55rem .7rem;margin-bottom:1rem;box-shadow:inset -3px -3px 0 #C99A1B}
+.gear h3{font:400 clamp(.95rem,2.6vw,1.2rem)/1.4 var(--px);margin-bottom:.9rem}
+.gear p{color:var(--muted)}
+@media (max-width:42rem){.gear{grid-template-columns:1fr}}
+
+footer{background:var(--dirt-d);color:#E8D7BD;padding:2rem 0;font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="cloud a"></div><div class="cloud b"></div>
+  <div class="wrap">
+    <div class="status" id="status"><span class="dot"></span><span id="stext">Проверяем сервер…</span></div>
+    <h1>Заходи к нам играть в Minecraft</h1>
+    <p class="sub">Выживание, стройки и друзья. Скопируй адрес, вставь в игру и заходи.</p>
+
+    <div class="sign">
+      <small>Адрес сервера</small>
+      <div class="ip">
+        <code id="ip">Rostik3355.aternos.me:58640</code>
+        <button class="copy" id="copy" type="button">Копировать</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="ground" aria-hidden="true"></div>
+
+<main>
+  <section id="join">
+    <div class="wrap">
+      <h2>Как зайти</h2>
+      <ol class="steps">
+        <li><div><b>Скопируй адрес</b><span>Нажми кнопку «Копировать» наверху.</span></div></li>
+        <li><div><b>Открой Minecraft Java Edition</b><span>Запусти игру нужной версии (она указана ниже).</span></div></li>
+        <li><div><b>Добавь сервер</b><span>«Сетевая игра» → «Добавить сервер» → вставь адрес в поле «Адрес сервера».</span></div></li>
+        <li><div><b>Нажми «Готово» и заходи</b><span>Если сервер выключен, подожди немного или напиши владельцу.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="info">
+    <div class="wrap">
+      <h2>Про сервер</h2>
+      <div class="facts">
+        <div class="fact"><small>Версия</small><strong>21.2.3</strong></div>
+        <div class="fact"><small>Хост</small><strong>Rostik3355.aternos.me</strong></div>
+        <div class="fact"><small>Порт</small><strong>58640</strong></div>
+      </div>
+      <p class="note">Сервер работает на Aternos, поэтому он включается не всегда. Если в статусе наверху написано «Офлайн», загляни позже.</p>
+    </div>
+  </section>
+
+  <section id="gear">
+    <div class="wrap">
+      <h2>Примечание</h2>
+      <div class="gear">
+        <figure>
+          <img src="gpu.jpg" alt="Чёрная видеокарта с турбинным кулером в руке" width="1140" height="647" loading="lazy">
+          <figcaption>Та самая видеокарта</figcaption>
+        </figure>
+        <div>
+          <span class="tag">Для комфортной игры</span>
+          <h3>Понадобится вот такая видеокарта</h3>
+          <p>Чтобы на сервере не лагало, а стройки и шейдеры летали, рекомендуем именно эту красавицу. С ней играть одно удовольствие.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>Сервер Rostik3355</span><span>Сайт не связан с Mojang и Microsoft</span></div>
+</footer>
+
+<script>
+(function(){
+  var ADDR='Rostik3355.aternos.me:58640';
+  var btn=document.getElementById('copy');
+  function done(){
+    btn.textContent='Скопировано!';btn.classList.add('done');
+    setTimeout(function(){btn.textContent='Копировать';btn.classList.remove('done')},2000);
+  }
+  function fallback(){
+    var r=document.createRange();r.selectNodeContents(document.getElementById('ip'));
+    var s=getSelection();s.removeAllRanges();s.addRange(r);
+    try{document.execCommand('copy');done()}catch(e){}
+  }
+  btn.addEventListener('click',function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ADDR).then(done,fallback);
+    }else fallback();
+  });
+
+  var box=document.getElementById('status'),t=document.getElementById('stext');
+  fetch('https://api.mcsrvstat.us/3/'+ADDR).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.online){
+      var n=d.players&&typeof d.players.online==='number'?' · игроков: '+d.players.online:'';
+      box.className='status on';t.textContent='Онлайн'+n;
+    }else{box.className='status off';t.textContent='Офлайн';}
+  }).catch(function(){box.className='status';t.textContent='Статус недоступен';});
+})();
+</script>
+</body>
+</html>
